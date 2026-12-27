@@ -1,0 +1,47 @@
+AOC_ROOT=${${(%):-%N}:A:h}
+AOC_YEAR=${AOC_YEAR:-2026}
+
+d() {
+  if (( $# != 2 )) || [[ $1 != <-> ]] || [[ $2 != 1 && $2 != 2 ]]; then
+    print -u2 "Usage: d <day> <part: 1|2>"
+    return 1
+  fi
+
+  local day_num=$(( 10#$1 ))
+  if (( day_num < 1 || day_num > 25 )); then
+    print -u2 "Day must be between 1 and 25"
+    return 1
+  fi
+
+  local day=$(printf '%02d' "$day_num")
+  local day_dir="$AOC_ROOT/$AOC_YEAR/$day"
+  local part1="$day_dir/part1"
+  local destination="$day_dir/part$2"
+
+  if [[ ! -e $part1 ]]; then
+    mkdir -p "$day_dir" || return 1
+    cp -R "$AOC_ROOT/Template/part1" "$part1" || return 1
+  fi
+  if [[ ! -d $part1 ]]; then
+    print -u2 "Not a directory: $part1"
+    return 1
+  fi
+
+  if [[ $2 == 2 && ! -e $destination ]]; then
+    cp -R "$part1" "$destination" || return 1
+  fi
+  if [[ ! -d $destination ]]; then
+    print -u2 "Not a directory: $destination"
+    return 1
+  fi
+
+  cd -- "$destination"
+}
+
+x() {
+  node index.js
+}
+
+xx() {
+  watch -n 1 node index.js
+}
